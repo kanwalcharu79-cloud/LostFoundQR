@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register Lost & Found Item</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f6f9; padding: 20px; }
+  .form-container { max-width: 400px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  input, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; }
+  button { background: #007bff; color: white; cursor: pointer; }
+  button:hover { background: #0056b3; }
+  #qr { text-align: center; margin-top: 20px; }
+</style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>📝 Register Your Item</h2>
+    <input id="item" placeholder="Item Name (e.g. ID Card, Bottle)" required>
+    <input id="owner" placeholder="Your Name" required>
+    <div id="qr"></div>
+  </div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbyaE3-kJIcjzSd1ArAnskKBSTlFZ_BwaMDOi1RDp8ALOElFTQ5uSepvlnLVHPMW4pQ/exec"; // paste your script URL here
+const WEBSITE_URL = "https://script.google.com/macros/s/AKfycbyaE3-kJIcjzSd1ArAnskKBSTlFZ_BwaMDOi1RDp8ALOElFTQ5uSepvlnLVHPMW4pQ/exec"; // replace later when hosted
+
+async function registerItem() {
+  const item = document.getElementById('item').value;
+  const owner = document.getElementById('owner').value;
+  const contact = document.getElementById('contact').value;
+  if (!item || !owner || !contact) return alert("Please fill all fields!");
+
+  const res = await fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "register", item, owner, contact })
+  });
+
+  const data = await res.json();
+  const id = data.id;
+  const itemLink = `${WEBSITE_URL}/view.html?id=${id}`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?data=${WEBSITE_URL}/view.html?id=${id}&size=200x200`;
+
+  document.getElementById('qr').innerHTML = `
+    <h3>✅ Item Registered!</h3>
+    <p><b>Item ID:</b> ${id}</p>
+    <img src="${qrUrl}" alt="QR Code">
+    <p><a href="${qrUrl}" download="Item_${id}.png">⬇ Download QR Code</a></p>
+    <p>🔗 <b>QR Link:</b> <a href="${itemLink}" target="_blank">${itemLink}</a></p>
+  `;
+}
+</script>
+</body>
+</html>

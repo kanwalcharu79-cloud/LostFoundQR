@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost & Found Item</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; background: #f7f9fb; color: #333; }
+  .card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+  h2 { text-align: center; }
+  button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; }
+  button:hover { background: #0056b3; }
+  .status { margin-top: 10px; padding: 10px; border-radius: 5px; }
+  .lost { background: #ffcccc; }
+  .found { background: #ccffcc; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>🔎 Lost & Found</h2>
+  <div id="info">Loading item info...</div>
+</div>
+
+<script>
+const API_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL"; // paste your script URL
+
+async function getItemData() {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("id");
+  if (!id) {
+    document.getElementById('info').innerHTML = "❌ Invalid or missing QR ID.";
+    return;
+  }
+
+  const res = await fetch(`${API_URL}?id=${id}`);
+  const data = await res.json();
+
+  if (!data || data === "Item not found") {
+    document.getElementById('info').innerHTML = "❌ Item not found.";
+    return;
+  }
+
+  const statusClass = data.Status.toLowerCase() === "found" ? "found" : "lost";
+
+  document.getElementById('info').innerHTML = `
+    <p><b>Item:</b> ${data["Item Name"]}</p>
+    <p><b>Owner:</b> ${data["Owner Name"]}</p>
+    <p><b>Contact:</b> ${data["Contact"]}</p>
+    <p class="status ${statusClass}"><b>Status:</b> ${data["Status"]}</p>
+    <button onclick="markFound('${data.ID}')">📦 Mark as Found</button>
+  `;
+}
+
+async function markFound(id) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({ action: "update", id, status: "Found" })
+  });
+  const text = await res.text();
+  alert("Status updated: " + text);
+  location.reload();
+}
+
+getItemData();
+</script>
+</body>
+</html>
