@@ -18,12 +18,14 @@
     <h2>📝 Register Your Item</h2>
     <input id="item" placeholder="Item Name (e.g. ID Card, Bottle)" required>
     <input id="owner" placeholder="Your Name" required>
+    <input id="contact" placeholder="Email or Phone" required>
+    <button onclick="registerItem()">Register</button>
     <div id="qr"></div>
   </div>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyaE3-kJIcjzSd1ArAnskKBSTlFZ_BwaMDOi1RDp8ALOElFTQ5uSepvlnLVHPMW4pQ/exec"; // paste your script URL here
-const WEBSITE_URL = "https://script.google.com/macros/s/AKfycbyaE3-kJIcjzSd1ArAnskKBSTlFZ_BwaMDOi1RDp8ALOElFTQ5uSepvlnLVHPMW4pQ/exec"; // replace later when hosted
+const WEBSITE_URL = "https://kanwalcharu79-cloud.github.io/LostFoundQR/"; // replace later when hosted
 
 async function registerItem() {
   const item = document.getElementById('item').value;
